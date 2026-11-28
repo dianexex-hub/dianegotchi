@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다이앤고치</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 장난스럽고 다정한 휴대용 장난감, 연구실 농담이 섞인 육성 일지
+   IDEA: 1997년 다마고치 기기 — 극장 막(커튼) 같은 빨간 셸, 녹색 LCD
+   PICTURE: 기기 자체가 그림. LCD 속 픽셀 다이앤이 돌아다님
+   COLOUR and TYPE: 무대막 레드 셸, LCD 올리브, 크림 버튼 / Jua + DotGothic16
+   LAYOUT: 기기 왼쪽, 육성 일지 오른쪽, 600px 이하에서 세로로 */
+:root{color-scheme:light dark;--bg:light-dark(#f6efe4,#1b1414);--ink:light-dark(#2a1b18,#f3e7da);--sub:light-dark(#7a6158,#b9a397);
+--shell:#c8323c;--shell2:#a3222c;--shellHi:#e8606a;--cream:#fbf1dc;--lcd:#b7c79a;--lcd2:#9fb183;--px:#25331b;--pxm:#5b6e44;--card:light-dark(#fffaf2,#261d1c);--line:light-dark(#e6d8c4,#3a2d2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Jua",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px);display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--sub);margin:0 0 18px;font-size:16px}
+.device{position:relative;background:radial-gradient(120% 90% at 30% 15%,var(--shellHi),var(--shell) 45%,var(--shell2));border-radius:48% 48% 44% 44%/40% 40% 56% 56%;padding:56px 34px 40px;box-shadow:0 22px 40px -18px rgba(80,10,15,.6),inset 0 -10px 0 rgba(0,0,0,.12),inset 0 6px 0 rgba(255,255,255,.18)}
+.brand{text-align:center;color:var(--cream);font-size:15px;letter-spacing:.02em;margin:-30px 0 10px;opacity:.9}
+.bezel{background:#3b1418;border-radius:22px;padding:14px;box-shadow:inset 0 3px 8px rgba(0,0,0,.5)}
+.lcd{position:relative;background:var(--lcd);border-radius:10px;padding:8px;box-shadow:inset 0 0 0 2px var(--lcd2);font-family:"DotGothic16","Jua",monospace;color:var(--px)}
+.top{display:flex;justify-content:space-between;font-size:13px;gap:6px}
+canvas{display:block;width:100%;aspect-ratio:160/104;image-rendering:pixelated}
+.bubble{position:absolute;left:10px;right:10px;top:30px;background:var(--lcd);border:2px solid var(--px);border-radius:8px;padding:4px 8px;font-size:13px;line-height:1.35;opacity:0;transform:translateY(-4px);transition:.25s;pointer-events:none}
+.bubble.on{opacity:1;transform:none}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:13px;margin-top:4px}
+.m{display:grid;grid-template-columns:3.4em minmax(0,1fr);align-items:center;gap:4px}
+.bar{height:8px;border:1.5px solid var(--px);border-radius:2px;padding:1px}
+.bar i{display:block;height:100%;background:var(--px);width:50%;transition:width .4s}
+.icons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:4px 0 2px;font-size:13px;text-align:center}
+.icons span{border-radius:3px;padding:1px 0}
+.icons span.on{background:var(--px);color:var(--lcd)}
+.screen{position:relative}
+.list{position:absolute;inset:0;background:var(--lcd);display:none;flex-direction:column;padding:2px 4px;font-size:13px;line-height:1.3;overflow:hidden}
+.list.on{display:flex}
+.list p{margin:0 0 3px;border-bottom:1.5px dashed var(--px);padding-bottom:3px}
+.list div{padding:2px 4px 2px 14px;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list div.on{background:var(--px);color:var(--lcd);border-radius:3px}
+.list div.on::before{content:"▶";position:absolute;left:3px;font-size:9px;top:4px}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:clamp(14px,5vw,28px);margin-top:22px}
+.btns{display:flex;gap:12px}
+.btns button{width:48px;height:48px;border-radius:50%;border:0;background:var(--cream);color:#5a1a1f;font:20px "DotGothic16",monospace;box-shadow:0 4px 0 #d9c3a0,inset 0 -3px 0 rgba(0,0,0,.08);cursor:pointer}
+.btns button:active{transform:translateY(3px);box-shadow:0 1px 0 #d9c3a0}
+.dial{width:78px;height:78px;border-radius:50%;background:repeating-conic-gradient(#f5e6c8 0 6deg,#dcc59c 6deg 12deg);box-shadow:0 5px 0 #8f1a22,inset 0 0 0 6px #fbf1dc;position:relative;cursor:grab;touch-action:none;flex:none}
+.dial:active{cursor:grabbing}
+.dial i{position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffaf0,#efdcb6);transition:transform .15s}
+.dial i::after{content:"";position:absolute;left:50%;top:5px;width:6px;height:14px;margin-left:-3px;border-radius:3px;background:#a3222c}
+button:focus-visible,.dial:focus-visible{outline:3px solid #ffd76a;outline-offset:3px}
+.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin-top:12px;color:var(--cream);font-size:13px;opacity:.9}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.panel h2{font-size:22px;margin:0 0 10px}
+.stage{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.stage b{font-size:26px;line-height:1.1}
+.road{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+.road span{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--sub)}
+.road span.done{background:var(--shell);border-color:var(--shell);color:#fff}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.facts div{border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.facts small{display:block;color:var(--sub);font-size:13px}
+.facts strong{font-size:clamp(16px,1.9vw,20px);white-space:nowrap}
+ol.log{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto;border-top:1px solid var(--line)}
+.log li{padding:8px 2px;border-bottom:1px dashed var(--line);font-size:15px;display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:8px}
+.log time{color:var(--sub);font-family:"DotGothic16",monospace;font-size:13px}
+.foot{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.foot button{font-size:14px;min-height:44px}
+.tone{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:14px}.tone summary{cursor:pointer;font-size:17px;min-height:28px}.tone ul{margin:8px 0 0;padding-left:18px;font-size:15px}.tone b{color:var(--shell)}
+.note{color:var(--sub);font-size:13px;margin:12px 0 0}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}.device{max-width:420px;margin:0 auto}}
+@media(max-width:400px){.device{padding:50px 18px 32px}.btns{gap:8px}.btns button{width:44px;height:44px}.dial{width:68px;height:68px}}
+@media(prefers-reduced-motion:reduce){.bubble{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section>
+    <h1>다이앤고치</h1>
+    <p class="lead">다이얼 돌려서 메뉴 고르고 A 누르면 돼! 지치면 C(밥 먹자) 하면 리프레시돼</p>
+    <div class="device">
+      <div class="brand">AJOU · LAB 다이앤고치</div>
+      <div class="bezel"><div class="lcd">
+        <div class="top"><span id="dday">프로포절 D-?</span><span id="clock">--:--</span></div>
+        <div class="icons" id="icons"></div>
+        <div class="screen"><canvas id="cv" width="160" height="104" aria-label="픽셀 다이앤"></canvas>
+        <div class="list" id="list" aria-live="polite"></div>
+        <div class="bubble" id="bubble"></div></div>
+        <div class="meters" id="meters"></div>
+      </div></div>
+      <div class="ctrl">
+        <div class="btns"><button id="bA" aria-label="A 선택">A</button><button id="bB" aria-label="B 뒤로">B</button><button id="bC" aria-label="C 밥 먹자">C</button></div>
+        <div class="dial" id="dial" role="slider" tabindex="0" aria-label="다이얼: 메뉴 고르기"><i id="knob"></i></div>
+      </div>
+      <div class="legend"><span>A 선택</span><span>B 뒤로</span><span>C 밥 먹자</span><span>다이얼 돌려서 고르기</span></div>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>육성 일지</h2>
+    <div class="stage"><b id="stageName">알</b></div>
+    <div class="road" id="road"></div>
+    <div class="facts">
+      <div><small>연구 경험치</small><strong id="fRes">0</strong></div>
+      <div><small>무대 경험치</small><strong id="fArt">0</strong></div>
+      <div><small>오늘 단백질</small><strong id="fPro">0 / 110g</strong></div>
+      <div><small>남은 회의비</small><strong id="fBud">₩0</strong></div>
+      <div><small>나이</small><strong id="fAge">0일</strong></div>
+      <div><small>지금 날씨</small><strong id="fWx">-</strong></div>
+    </div>
+    <details class="tone"><summary>다이앤 말투 분석</summary>
+      <ul>
+        <li><b>반말 + 짧게</b> 인사 없이 바로 본론. "~해줘", "~할래", "~어때"로 끝내요.</li>
+        <li><b>쌍받침 생략</b> 빨리 치다 보니 ㅆ이 ㅅ이 돼요. 잇어, 엇어, 됏어, 겟어.</li>
+        <li><b>소리 나는 대로</b> 뭐→머·모, 좋아→좋어, 고양이→고영이.</li>
+        <li><b>마침표 대신 ㅜ·ㅋㅋ·!</b> 아쉬우면 ㅜ, 웃기면 ㅋㅋ, 신나면 !</li>
+        <li><b>숫자·실용 중심</b> "단백질 몇 그람이야", "계산 하나만" 같은 질문이 많아요.</li>
+        <li><b>제안형 시작</b> "한번 ~해보자 어때"로 판을 벌려요.</li>
+      </ul>
+    </details>
+    <ol class="log" id="log"></ol>
+    <div class="foot"><button id="b-reset">처음부터 다시 키우기</button></div>
+    <p class="note">회의비 잔액·날씨·이벤트는 게임용으로 지어낸 값이에요. 진행 상황은 이 브라우저에만 저장돼요.</p>
+  </section>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='dianegotchi-v1';
+const STAGES=[{n:'알',x:0},{n:'문콘 새내기',x:20},{n:'데이터인문 복전생',x:70},{n:'AI 석사 1학기',x:150},{n:'랩장',x:260},{n:'프로포절 통과',x:400}];
+const fresh=()=>({hunger:70,energy:80,mind:70,res:0,art:0,protein:0,day:new Date().toDateString(),budget:280000,ticks:0,sleep:false,burn:false,wx:null,log:[],last:Date.now()});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const clamp=v=>Math.max(0,Math.min(100,v));
+const xp=()=>S.res+S.art;
+function stageIdx(){let i=0;STAGES.forEach((s,k)=>{if(xp()>=s.x)i=k});return i}
+function stageName(){const i=stageIdx();if(i<STAGES.length-1)return STAGES[i].n;
+  if(S.res>S.art*1.5)return 'THRI 저자 다이앤';if(S.art>S.res*1.5)return '아르코 연출가 다이앤';return '무대 위의 HCI 연구자'}
+function log(t){const d=new Date();S.log.unshift({t:d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0'),m:t});S.log=S.log.slice(0,60)}
+let bubT;function say(t){if(mode==='sub')return;const b=$('bubble');b.textContent=t;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>b.classList.remove('on'),3200)}
+function act(msg,ch){if(S.burn&&!ch.revive){say('나 지금 아무것도 못해ㅜ 밥 먹자 해줘');return}
+  const before=stageIdx();
+  ['hunger','energy','mind'].forEach(k=>{if(ch[k])S[k]=clamp(S[k]+ch[k])});
+  if(ch.res)S.res+=ch.res;if(ch.art)S.art+=ch.art;if(ch.protein)S.protein+=ch.protein;
+  if(ch.revive)S.burn=false;
+  say(msg);log(msg);
+  if(stageIdx()>before){const n=stageName();setTimeout(()=>{say('헐 나 '+n+' 됏어!!');log('✨ '+n+' 됏다!! 어때');render()},1400)}
+  checkBurn();closeSub();render();save()}
+function checkBurn(){if(!S.burn&&(S.hunger<=0||S.energy<=0||S.mind<=0)){S.burn=true;S.sleep=false;log('😵 나 번아웃 왓어… 밥 먹자 해줘');say('아 몰라 못해ㅜ')}}
+/* weather */
+function newWx(){const t=Math.round(Math.random()*20-3),rain=Math.random()<.3;S.wx={t,rain};return S.wx}
+const wx=()=>S.wx||newWx();
+/* submenus */
+const MENUS={
+ food:{p:'나 머 먹어? 배고푼데ㅜ',o:[
+  ['밥 먹자! (리프레시)',()=>act('밥 먹자~~ 머리 맑아졋다 이제 뭐하려던건지 기억남ㅋㅋ',{hunger:30,mind:15,energy:5,protein:15,revive:1})],
+  ['와퍼 주니어',()=>act('와퍼 주니어 단품! 감튀 말고 너겟4조각으로 바꿔줘',{hunger:30,mind:6,protein:21})],
+  ['닭가슴살 팩',()=>act('닭가슴살 또 먹어..? 단백질 몇그람이야 이거',{hunger:18,protein:23})],
+  ['김치찌개',()=>act('김치찌개 두부 들어간거 단백질 꽤 되지않나',{hunger:40,mind:8,protein:27})],
+  ['꼬막짬뽕',()=>act('꼬막 단백질 잇대서 꼬막짬뽕 먹엇어',{hunger:38,mind:7,protein:20})],
+  ['삼계탕',()=>act('삼계탕 국물 맛잇으면 다 먹어도 되지? 되지?',{hunger:45,energy:8,protein:40})]]},
+ res:{p:'연구 머부터 할래',o:[
+  ['IRB 보완요청 대응',()=>act('IRB 보완요청 또 왓어ㅜ 이거 어디 고치면돼',{res:16,energy:-15,mind:-10,hunger:-6})],
+  ['인용 원문 대조',()=>act('이 인용 원문이랑 맞는지 봐줘… 헐 틀렷네',{res:12,energy:-10,mind:4})],
+  ['밥 먹자 논문 쓰기',()=>act('밥먹자 논문 3장 한문단 씀! 칭찬해줘',{res:10,art:3,energy:-10})],
+  ['프로포절 준비',()=>act('12월 11일 연암관 612호… 슬라이드 아직 반밖에 못햇는데',{res:20,energy:-20,mind:-12,hunger:-8})],
+  ['랩장 업무',()=>act('랩장이라 공지 돌렷어 다들 읽엇겟지',{res:8,mind:-4,energy:-6})]]},
+ stage:{p:'오늘 무대 머할까',o:[
+  ['희곡 쓰기',()=>act('새 희곡 첫장면 생각낫어! 까먹기전에 적어둠',{art:15,energy:-10,mind:10})],
+  ['연출 리허설',()=>act('리허설 한번만 더 가보자 이번엔 진짜 마지막',{art:20,energy:-20,mind:6,hunger:-8})],
+  ['공연 기획',()=>act('대관 일정 예산표 정리햇어 엑셀 보기 좋게 해줘',{art:10,res:3,energy:-8})],
+  ['로봇 퍼포머 구상',()=>act('로봇도 노력햇다고 느낄수잇나? 이거 논문 되겟는데',{art:8,res:8,energy:-8,mind:4})]]},
+ budget:{p:'',o:[]},
+ wear:{p:'',o:[]}
+};
+function wearMenu(){const w=wx();MENUS.wear.p=`오늘 ${w.t}도${w.rain?' 비온대':''} 머 입지? 나 더위 많이타고 여벌 들고다니기 싫어`;
+ const ok=k=>{if(k==='leather')return !w.rain&&w.t>=6&&w.t<=16;if(k==='hood')return w.t<3;if(k==='gwa')return w.t>=3&&w.t<=15;if(k==='tee')return w.t>15;return false};
+ const pick=(k,label)=>()=>{if(ok(k))act(`${label} 입엇는데 딱이야 사무실에서도 안더움ㅋㅋ`,{mind:12});else act(k==='leather'&&w.rain?'레더 자켓 비맞앗어ㅜ 페이크레더인데…':`${label} 입엇는데 오늘이랑 안맞아ㅜ`,{mind:-8})};
+ MENUS.wear.o=[['반팔 + 누빔 과잠',pick('gwa','반팔+과잠')],['페이크레더 자켓',pick('leather','레더 자켓')],['기모 후드 자켓',pick('hood','기모 후드')],['반팔 하나',pick('tee','반팔')]]}
+function budgetMenu(){const left=Math.max(0,Math.ceil((new Date(2026,11,15)-new Date())/864e5));
+ MENUS.budget.p=`회의비 12월 15일까지 다 써야돼 D-${left} 한번에 7만원까지`;
+ const spend=(amt,who)=>()=>{if(S.budget<amt){act('회의비 모자라ㅜ 이거 어케해',{});return}S.budget-=amt;act(`${who}랑 회의하고 밥 먹엇어 ${amt.toLocaleString()}원! 내역서 써야되는데…`,{hunger:28,mind:10,res:4})};
+ MENUS.budget.o=[['민서랑 회의 (₩52,000)',spend(52000,'민서')],['송희랑 회의 (₩45,000)',spend(45000,'송희')],['셋이 회의 (₩70,000)',spend(70000,'민서 송희')],['시트 정리하기',()=>act('회의비 시트 한눈에 보기 탭 정리 끝! 보기 좋다',{res:5,mind:3,energy:-4})]]}
+const HOME=[['밥','food'],['연구','res'],['무대','stage'],['옷','wear'],['회의','budget'],['잠','sleep']];
+let mode='home',cur=0,sub=null,sc=0,rot=0;
+function ui(){
+ $('icons').innerHTML=HOME.map((h,i)=>`<span class="${mode==='home'&&i===cur?'on':''}">${h[0]}</span>`).join('');
+ const L=$('list');
+ if(mode!=='sub'){L.classList.remove('on');return}
+ const m=MENUS[sub],n=m.o.length,start=Math.max(0,Math.min(sc-2,n-4));
+ L.innerHTML=`<p>${esc(m.p)}</p>`+m.o.slice(start,start+4).map((o,i)=>`<div class="${start+i===sc?'on':''}">${esc(o[0])}</div>`).join('');
+ L.classList.add('on');$('bubble').classList.remove('on')}
+function turn(d){if(mode==='home')cur=(cur+d+HOME.length)%HOME.length;else{const n=MENUS[sub].o.length;sc=(sc+d+n)%n}
+ rot+=d*30;$('knob').style.transform=`rotate(${rot}deg)`;ui()}
+function toggleSleep(){if(S.burn){say('자는것도 못해ㅜ 밥 먹자 먼저');return}S.sleep=!S.sleep;const m=S.sleep?'오늘은 여기까지… 나 잔다':'일어낫어 연구실 가야되는데ㅜ';say(m);log(m);render();save()}
+function pressA(){if(mode==='home'){const k=HOME[cur][1];if(k==='sleep'){toggleSleep();return}
+  if(k==='wear')wearMenu();if(k==='budget')budgetMenu();sub=k;sc=0;mode='sub';ui()}
+ else MENUS[sub].o[sc][1]()}
+function closeSub(){mode='home';ui()}
+$('bA').onclick=pressA;$('bB').onclick=closeSub;$('bC').onclick=()=>MENUS.food.o[0][1]();
+{const d=$('dial');let a0=null,acc=0,moved=false;
+ const ang=e=>{const r=d.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+ d.addEventListener('pointerdown',e=>{a0=ang(e);acc=0;moved=false;d.setPointerCapture(e.pointerId)});
+ d.addEventListener('pointermove',e=>{if(a0===null)return;const a=ang(e);let da=a-a0;if(da>180)da-=360;if(da<-180)da+=360;a0=a;acc+=da;
+  while(acc>=28){turn(1);acc-=28;moved=true}while(acc<=-28){turn(-1);acc+=28;moved=true}});
+ d.addEventListener('pointerup',e=>{if(!moved){const r=d.getBoundingClientRect();turn(e.clientX<r.left+r.width/2?-1:1)}a0=null});
+ d.addEventListener('wheel',e=>{e.preventDefault();turn(e.deltaY>0?1:-1)},{passive:false});
+ d.addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown'].includes(e.key)){e.preventDefault();turn(1)}if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();turn(-1)}});}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'||e.target.id==='dial')return;
+ if(['ArrowRight','ArrowDown'].includes(e.key)){e.preventDefault();turn(1)}else if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();turn(-1)}
+ else if(e.key==='Enter'||e.key===' '){e.preventDefault();pressA()}else if(e.key==='Escape'||e.key==='Backspace')closeSub()});
+$('b-reset').onclick=()=>{const b=$('b-reset');if(b.dataset.c){S=fresh();log('🥚 다시 태어남! 이번엔 잘 키워줘');delete b.dataset.c;b.textContent='처음부터 다시 키우기';render();save()}else{b.dataset.c=1;b.textContent='정말 리셋할까요? 한 번 더 누르기'}};
+/* events */
+const EVENTS=[
+ ['IRB 2차 보완요청 왓어… 이번엔 또 머야ㅜ',{mind:-8}],['참여자 6명도 안모여ㅜ 심층인터뷰로 바꿀까',{mind:-6}],
+ ['Shamima: "Coffee break?" 커피 마시러 감ㅋㅋ',{mind:8}],['라디오헤드 인레인보우 틀어놓고 작업중',{art:4,mind:5}],
+ ['크롬 확장 또 연결 안돼ㅡㅡ',{mind:-4}],['학교 api키 잇어! 클로드 지피티 제미나이 다 써봄',{res:5}],
+ ['고영이 왓어 귀여워ㅜㅜ 무릎에 앉앗어',{mind:7}],['교수님 미팅 끝! 살앗다',{res:6,mind:5}],
+ ['브레히트 낯설게하기 다시 읽는중 역시 좋어',{art:5,res:3}],['일본 사진 보면서 잠깐 쉼 또 가고싶다',{mind:6}],
+ ['마사 누스바움 기억해둬! 한챕터 읽엇어',{res:4,art:2}],['조테로에 논문 10개 쌓임… 언제 다읽어',{res:3,mind:-3}],
+ ['이 영화 제목 기억 안나 뇌파로 다수결하는거엿는데',{art:3}],['계산 하나만 38900 나누기 24 해줘',{mind:2}]];
+function event(){if(S.burn||S.sleep)return;const e=EVENTS[Math.floor(Math.random()*EVENTS.length)];
+ ['hunger','energy','mind'].forEach(k=>{if(e[1][k])S[k]=clamp(S[k]+e[1][k])});if(e[1].res)S.res+=e[1].res;if(e[1].art)S.art+=e[1].art;say(e[0]);log(e[0]);checkBurn()}
+/* tick */
+function tick(n=1){for(let i=0;i<n;i++){S.ticks++;
+ if(S.burn)continue;
+ if(S.sleep){S.energy=clamp(S.energy+4);S.hunger=clamp(S.hunger-1);S.mind=clamp(S.mind+1)}
+ else{S.hunger=clamp(S.hunger-2);S.energy=clamp(S.energy-1);S.mind=clamp(S.mind-(S.hunger<30?2:1)*.6)}
+ if(S.ticks%90===0)newWx();checkBurn()}
+ const today=new Date().toDateString();if(S.day!==today){S.day=today;S.protein=0;newWx()}}
+const away=Math.min(Math.floor((Date.now()-(S.last||Date.now()))/6000),60);
+if(away>0){const wasSleep=S.sleep;tick(away);if(!S.burn&&!S.log.length);}
+if(!S.log.length)log('🥚 알 생겻어 나 다이앤이야');
+/* render */
+const MET=[['배부름','hunger'],['체력','energy'],['멘탈','mind']];
+function render(){
+ $('meters').innerHTML=MET.map(([l,k])=>`<div class="m"><span>${l}</span><div class="bar"><i style="width:${Math.round(S[k])}%"></i></div></div>`).join('')+
+  `<div class="m"><span>상태</span><span>${S.burn?'번아웃':S.sleep?'수면 중':S.hunger<30?'배고픔':S.mind<30?'우울':'좋음'}</span></div>`;
+ const si=stageIdx();$('stageName').textContent=stageName();
+ $('road').innerHTML=STAGES.map((s,i)=>`<span class="${i<=si?'done':''}">${esc(i===STAGES.length-1&&si===i?stageName():s.n)}</span>`).join('');
+ $('fRes').textContent=S.res;$('fArt').textContent=S.art;$('fPro').textContent=`${S.protein} / 110g`;
+ $('fBud').textContent='₩'+S.budget.toLocaleString();$('fAge').textContent=Math.floor(S.ticks/240)+'일';
+ const w=wx();$('fWx').textContent=`${w.t}°C${w.rain?' 비':''}`;
+ const dd=Math.ceil((new Date(2026,11,11)-new Date())/864e5);$('dday').textContent=dd>0?`프로포절 D-${dd}`:dd===0?'프로포절 D-DAY':'프로포절 끝!';
+ $('log').innerHTML=S.log.map(l=>`<li><time>${esc(l.t)}</time><span>${esc(l.m)}</span></li>`).join('');
+ HOME[5][0]=S.sleep?'깨움':'잠';ui()}
+/* pixel art */
+const cv=$('cv'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
+const BODY=["......kkkk......","....kkkkkkkk....","...kkkkkkkkkk...","..kkkllllllkkk..","..kkllllllllkk..","..kllllllllllk..","..kllllllllllk..","..kllllllllllk..","..kllllllllllk..","...kllllllllk...","....kkllllkk....","...mmmmmmmmmm...","..mmmmlmmlmmmm..","..mmmmlmmlmmmm..","..mmmmmmmmmmmm..","...kk......kk..."];
+const EGG=["......kkkk......",".....kllllk.....","....kllllllk....","...kllmllllk....","...kllllllmlk...","..kllllllllllk..","..klmllllllllk..","..kllllllmlllk..","..kllllllllllk..","..kllmlllllllk..","...kllllllllk...","....kkkkkkkk...."];
+const COL={k:'#25331b',m:'#5b6e44',l:'#b7c79a'};
+let fx=60,dir=1,frame=0;
+function spr(rows,x,y,p){rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=='.'){cx.fillStyle=COL[c];cx.fillRect(x+i*p,y+j*p,p,p)}}))}
+function dot(x,y,i,j,p,c='#25331b'){cx.fillStyle=c;cx.fillRect(x+i*p,y+j*p,p,p)}
+function draw(){frame++;cx.fillStyle='#b7c79a';cx.fillRect(0,0,160,104);
+ cx.fillStyle='#9fb183';cx.fillRect(0,94,160,2);
+ const p=3,egg=stageIdx()===0;
+ if(!S.sleep&&!S.burn&&frame%3===0){fx+=dir*2;if(fx>104||fx<8||Math.random()<.04)dir*=-1}
+ const bob=(frame%2&&!S.burn)?1:0;
+ const y=S.burn?58:46-bob;
+ if(egg){const wob=frame%4<2?0:1;spr(EGG,fx+wob,58,p)}
+ else if(S.burn){cx.save();cx.translate(fx+24,y+24);cx.rotate(Math.PI/2);cx.translate(-24,-24);drawBody(0,0,p,'x');cx.restore()}
+ else drawBody(fx,y,p,S.sleep?'z':(S.mind>60&&S.hunger>40)?'h':(S.mind<30||S.hunger<25)?'s':'n');
+ if(S.sleep){cx.fillStyle='#25331b';cx.font='10px DotGothic16, monospace';cx.fillText(frame%4<2?'z Z':'Z z',fx+44,40)}
+ const fin=stageIdx()===STAGES.length-1;
+ if(fin&&!S.burn){cx.fillStyle='#25331b';cx.font='9px DotGothic16, monospace';cx.fillText('★',8,14);cx.fillText('★',146,14)}
+}
+function drawBody(x,y,p,face){spr(BODY,x,y,p);const fin=stageIdx()>=3;
+ if(face==='n'){dot(x,y,5,6,p);dot(x,y,5,7,p);dot(x,y,10,6,p);dot(x,y,10,7,p);dot(x,y,7,9,p);dot(x,y,8,9,p)}
+ if(face==='h'){[[4,7],[5,6],[6,7],[9,7],[10,6],[11,7],[6,8],[7,9],[8,9],[9,8]].forEach(([i,j])=>dot(x,y,i,j,p))}
+ if(face==='s'){[[4,6],[5,7],[6,7],[9,7],[10,7],[11,6],[7,9],[8,9],[6,10],[9,10]].forEach(([i,j])=>dot(x,y,i,j,p))}
+ if(face==='z'){[4,5,6,9,10,11].forEach(i=>dot(x,y,i,7,p));dot(x,y,7,9,p);dot(x,y,8,9,p)}
+ if(face==='x'){[[4,6],[6,6],[5,7],[4,8],[6,8],[9,6],[11,6],[10,7],[9,8],[11,8]].forEach(([i,j])=>dot(x,y,i,j,p))}
+ if(fin){const art=S.art>S.res*1.5,res=S.res>S.art*1.5;
+  if(!art){[3,4,5,6,7,9,10,11,12].forEach(i=>dot(x,y,i,6,p,'#25331b'))}
+  if(!res){[[3,0],[4,0],[5,0],[6,-1],[7,-1],[8,-1],[9,-1],[10,0],[11,0],[12,0]].forEach(([i,j])=>dot(x,y,i,j,p,'#5b6e44'))}}}
+function clock(){const d=new Date();$('clock').textContent=d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')}
+render();clock();draw();save();
+setInterval(draw,350);
+setInterval(()=>{tick();render();save();clock()},6000);
+setInterval(()=>{if(Math.random()<.6){event();render();save()}},45000);
+setTimeout(()=>say(S.burn?'나 번아웃이야ㅜ 밥 먹자 해줘':'안녕! 나 다이앤 날 키우는 다마고치 한번 해보자 어때'),600);
+}
+</script>
+</body>
+</html>
