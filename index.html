@@ -6,7 +6,7 @@
 <title>다이앤고치</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=DotGothic16&display=swap" rel="stylesheet">
-<script>const VERSION='1.0',BUILD_TIME='2026.11.28 21:45';</script>
+<script>const VERSION='1.0.1',BUILD_TIME='2026.11.28 21:50';</script>
 <style>
 /* VOICE: 장난스럽고 다정한 휴대용 장난감, 연구실 농담이 섞인 육성 일지
    IDEA: 1997년 다마고치 기기 — 극장 막 같은 빨간 셸, 녹색 LCD
@@ -88,7 +88,7 @@ ol.log{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto;border-
 <div class="wrap">
   <section>
     <h1>다이앤고치</h1>
-    <p class="lead">알에서 커튼콜까지, 다이앤의 인생을 키워줘. 다이얼 돌려서 고르고 A! 지치면 C(밥 먹자)</p>
+    <p class="lead">알에서부터 다이앤의 인생을 키워줘. 다이얼 돌려서 고르고 A! 지치면 C(밥 먹자)</p>
     <div class="device">
       <div class="brand">AJOU · LAB 다이앤고치</div>
       <div class="bezel"><div class="lcd">
@@ -147,9 +147,9 @@ const ROUTES={
  rest:{n:'번아웃',s:[{n:'쉬는 중인 다이앤',x:0,era:'rest',age:28}]}};
 const ELDER={'남성':'할아버지','여성':'할머니','논바이너리':'어르신'};
 /* ===== 상태 ===== */
-const fresh=()=>({v:2,gender:null,orient:null,hunger:70,energy:80,mind:70,stress:10,xp:0,route:null,rxp:0,res:0,art:0,plays:0,papers:0,
+const fresh=()=>({v:2,gender:pick(['남성','여성','논바이너리']),orient:pick(['이성애자','양성애자','동성애자']),hunger:70,energy:80,mind:70,stress:10,xp:0,route:null,rxp:0,res:0,art:0,plays:0,papers:0,
  protein:0,fit:false,money:0,g:0,gGot:false,day:new Date().toDateString(),ticks:0,sleep:false,burn:false,burns:0,wx:null,
- partner:null,rel:null,kids:0,cats:0,closet:['gwa','leather','fleece','zip','tee'],psy:0,med:0,asks:['gender','orient'],seen:'m0',dead:false,log:[],last:Date.now()});
+ partner:null,rel:null,kids:0,cats:0,closet:['gwa','leather','fleece','zip','tee'],psy:0,med:0,asks:[],seen:'m0',dead:false,log:[],last:Date.now()});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
 const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const clamp=v=>Math.max(0,Math.min(100,v));
@@ -310,6 +310,7 @@ function resolve(id,i,label){
 /* ===== 단계 변화 ===== */
 function stageCheck(before){const c=cur();if(c.key===S.seen)return;S.seen=c.key;const n=stName(c.st);
  if(n==='커튼콜'){S.dead=true;S.sleep=false;S.burn=false;log('🎭 커튼콜. 다이앤의 무대가 끝낫어');mode='end';render();return}
+ if(c.key==='m1'){const b={'남성':'남자애','여성':'여자애','논바이너리':'아이'}[S.gender];log(`🐣 알 깨고 나왓어! ${b}로 태어남`)}
  log(`✨ ${n} 됏다!!`);setTimeout(()=>say(`헐 나 ${n} 됏어!!`),300);
  if(c.key==='m8'&&S.orient!=='이성애자')S.asks.push('coming');
  if(c.key==='m13')S.asks.push('path');
