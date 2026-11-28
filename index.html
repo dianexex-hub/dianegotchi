@@ -6,7 +6,7 @@
 <title>다이앤고치</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=DotGothic16&display=swap" rel="stylesheet">
-<script>const VERSION='1.0.1',BUILD_TIME='2026.11.28 21:50';</script>
+<script>const VERSION='1.0.2',BUILD_TIME='2026.11.28 21:55';</script>
 <style>
 /* VOICE: 장난스럽고 다정한 휴대용 장난감, 연구실 농담이 섞인 육성 일지
    IDEA: 1997년 다마고치 기기 — 극장 막 같은 빨간 셸, 녹색 LCD
@@ -407,7 +407,7 @@ function render(){
  $('meters').innerHTML=MET.map(([l,k])=>`<div class="m"><span>${l}</span><div class="bar"><i style="width:${Math.round(S[k])}%"></i></div></div>`).join('');
  $('topL').textContent=S.dead?'커튼콜':S.burn?'번아웃 중…':S.sleep?'쿨쿨…':`${n}`;
  $('stageName').textContent=n;
- const who=[];if(S.gender)who.push(S.gender);if(S.orient)who.push(S.orient);if(st.age)who.push(st.age+'살');
+ const egg=!S.route&&c.i===0,who=[];if(egg)who.push('누가 태어날까…?');else{if(S.gender)who.push(S.gender);if(S.orient)who.push(S.orient)}if(st.age)who.push(st.age+'살');
  if(S.partner&&S.rel&&S.rel!=='gone')who.push(`${S.partner.n}(${({dating:'연애중',married:'결혼',partner:'동반자',longdating:'장기연애'})[S.rel]})`);
  if(S.kids)who.push(`아이 ${S.kids}`);if(S.cats)who.push(`고영이 ${S.cats}`);
  $('who').textContent=who.join(' · ');
